@@ -166,7 +166,18 @@ def PgVectorIVFFlat(
     )
 
 
-class PgVectorHNSWTypedDict(PgVectorTypedDict, HNSWFlavor1): ...
+class PgVectorHNSWTypedDict(PgVectorTypedDict, HNSWFlavor1):
+    hnsw_quantization: Annotated[
+        str | None,
+        click.option(
+            "--hnsw-quantization",
+            type=click.Choice(["none", "int8"]),
+            help="In-index quantization for HNSW (WITH (quantization = ...)). "
+            "Requires a pgvector build that supports it.",
+            default="none",
+            show_default=True,
+        ),
+    ]
 
 
 @cli.command()
@@ -198,6 +209,7 @@ def PgVectorHNSW(
             reranking=parameters["reranking"],
             reranking_metric=parameters["reranking_metric"],
             quantized_fetch_limit=parameters["quantized_fetch_limit"],
+            hnsw_quantization=parameters["hnsw_quantization"],
         ),
         **parameters,
     )

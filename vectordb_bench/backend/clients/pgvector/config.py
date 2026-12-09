@@ -235,9 +235,13 @@ class PgVectorHNSWConfig(PgVectorIndexConfig):
     reranking: bool | None = None
     quantized_fetch_limit: int | None = None
     reranking_metric: str | None = None
+    hnsw_quantization: str | None = None
 
     def index_param(self) -> PgVectorIndexParam:
         index_parameters = {"m": self.m, "ef_construction": self.ef_construction}
+        # In-index quantization (WITH (quantization = ...)), requires a pgvector build that supports it
+        if self.hnsw_quantization is not None and self.hnsw_quantization != "none":
+            index_parameters["quantization"] = self.hnsw_quantization
         if self.quantization_type == "none" or self.quantization_type is None:
             self.quantization_type = "vector"
         if self.table_quantization_type == "none" or self.table_quantization_type is None:
